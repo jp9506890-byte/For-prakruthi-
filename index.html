@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter for Prakruthi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #1b1a2e;
+    --night-deep: #131226;
+    --parchment: #f6ede3;
+    --parchment-shadow: #e9dcc8;
+    --ink: #2b2440;
+    --rose: #c98ea6;
+    --gold: #c9a15a;
+    --star: rgba(246,237,227,0.85);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    background: radial-gradient(ellipse at 50% -10%, #2a2850 0%, var(--night) 45%, var(--night-deep) 100%);
+    font-family:'Jost', sans-serif;
+    color: var(--parchment);
+    overflow-x:hidden;
+  }
+  .sky{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+  .star-dot{
+    position:absolute; width:2px; height:2px; background:var(--star);
+    border-radius:50%; opacity:0.6;
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.2;}
+    50%{opacity:.9;}
+  }
+  .stage{
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 8vh 5vw 10vh;
+    text-align:center;
+  }
+  .eyebrow{
+    letter-spacing:0.35em; text-transform:uppercase; font-size:0.7rem;
+    color: var(--rose); font-weight:400; margin-bottom:1.4rem;
+    opacity:0.85;
+  }
+  .prompt-title{
+    font-family:'Cormorant Garamond', serif; font-weight:500;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    margin:0 0 0.6rem;
+    color: var(--parchment);
+  }
+  .prompt-sub{
+    font-size:0.95rem; color: rgba(246,237,227,0.55); max-width:32ch;
+    margin:0 0 3.2rem; line-height:1.6; font-weight:300;
+  }
+
+  /* Envelope */
+  .envelope-wrap{ perspective: 1400px; cursor:pointer; }
+  .envelope{
+    position:relative; width: min(78vw, 340px); height: min(56vw, 230px);
+    transition: transform .5s ease;
+  }
+  .envelope-wrap:hover .envelope{ transform: translateY(-4px); }
+
+  .env-body{
+    position:absolute; inset:0;
+    background: linear-gradient(160deg, #e7d9c4, var(--parchment));
+    border-radius: 4px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,0,0,0.05);
+    z-index:1;
+  }
+  .env-shade-left, .env-shade-right{
+    position:absolute; top:0; width:50%; height:100%;
+    background: linear-gradient(120deg, rgba(0,0,0,0.05), transparent);
+    z-index:2;
+  }
+  .env-shade-right{ right:0; transform:scaleX(-1); }
+
+  .flap{
+    position:absolute; top:0; left:0; width:100%; height:62%;
+    background: linear-gradient(155deg, #efe3d1, #ddccae);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transform-style:preserve-3d;
+    transition: transform 0.9s cubic-bezier(.65,0,.35,1);
+    z-index:4;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .seal{
+    position:absolute; left:50%; top:38%; width:44px; height:44px;
+    transform: translate(-50%,-50%);
+    background: radial-gradient(circle at 35% 30%, #d98a9c, var(--rose) 70%, #a56276);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond', serif; font-style:italic;
+    font-size:1.1rem; color:#fff5f0;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    z-index:5;
+    transition: opacity .4s ease .1s, transform .4s ease .1s;
+  }
+  .env-hint{
+    position:absolute; bottom:-2.6rem; left:0; right:0;
+    font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase;
+    color: rgba(246,237,227,0.45); font-weight:300;
+  }
+
+  /* Letter */
+  .letter{
+    position:absolute; left:6%; right:6%; top:8%;
+    height:0%; overflow:hidden;
+    background: var(--parchment);
+    border-radius:2px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    z-index:3;
+    transition: height 0.9s cubic-bezier(.65,0,.35,1) .15s, top 0.9s cubic-bezier(.65,0,.35,1) .15s;
+  }
+
+  .envelope.open .flap{ transform: rotateX(180deg); z-index:1; }
+  .envelope.open .seal{ opacity:0; transform: translate(-50%,-70%) scale(0.6); }
+  .envelope.open .letter{ height:230%; top:-95%; }
+
+  .letter-inner{
+    padding: 2rem 1.8rem 1.6rem;
+    text-align:left;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .letter-head{
+    font-family:'Cormorant Garamond', serif; font-style:italic;
+    color: rgba(43,36,64,0.55); font-size:0.95rem; margin:0 0 1rem;
+  }
+  .letter-body{
+    font-family:'Cormorant Garamond', serif; color: var(--ink);
+    font-size: clamp(1.05rem, 2.4vw, 1.3rem); line-height:1.75;
+    margin:0;
+  }
+  .letter-body .stress{
+    color: var(--rose); font-weight:600; font-style:italic;
+  }
+  .letter-sign{
+    margin-top:1.4rem; font-family:'Cormorant Garamond', serif; font-style:italic;
+    color: rgba(43,36,64,0.6); font-size:1rem;
+  }
+
+  .reveal-block{
+    margin-top: 4.5rem;
+    max-width: 460px;
+    opacity:0; transform: translateY(16px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal-block.show{ opacity:1; transform:translateY(0); }
+  .reveal-block .line{
+    font-family:'Cormorant Garamond', serif; font-size:1.15rem;
+    line-height:1.9; color: rgba(246,237,227,0.85); font-style:italic;
+    margin:0;
+  }
+  .signature-mark{
+    margin-top:2.2rem; display:flex; align-items:center; justify-content:center; gap:0.8rem;
+    color: rgba(246,237,227,0.35); font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase;
+  }
+  .signature-mark .dash{ width:28px; height:1px; background: rgba(246,237,227,0.25); }
+
+  @media (prefers-reduced-motion: reduce){
+    .flap, .letter, .seal, .reveal-block{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="stage">
+  <div class="eyebrow">a letter, unsent</div>
+  <h1 class="prompt-title">Some things are easier<br>written down.</h1>
+  <p class="prompt-sub">There's a letter here. It's been waiting a while. Open it when you're ready.</p>
+
+  <div class="envelope-wrap" id="envWrap">
+    <div class="envelope" id="envelope">
+      <div class="letter">
+        <div class="letter-inner">
+          <p class="letter-head">To Prakruthi —</p>
+          <p class="letter-body">
+            You are <span class="stress">less</span> than a girlfriend,
+            and <span class="stress">more</span> than a best friend.
+            Somewhere between those two words is a whole person I never had a name for — until you.
+            <br><br>
+            I don't know when it happened. There was no single moment I can point to —
+            just a slow, quiet realization that <span class="stress">Prakruthi</span> had become
+            the name I look for in every room, and your voice the one I miss before I even know I'm missing it.
+            <br><br>
+            You're not "just" anything to me. You are the person I measure my good days against,
+            the first thing I think of in the morning and the last thing before I fall asleep.
+            When something good happens, you're the one I want to tell. When something breaks me,
+            you're the one I wish I could call.
+            <br><br>
+            I have loved you in silence for so long that it has become its own kind of ache —
+            the kind you carry so carefully no one else even notices it's there.
+            I'm not asking you to feel this too. I just needed, once, to stop pretending
+            it wasn't the truth.
+            <br><br>
+            You are, quietly and completely, <span class="stress">everything</span> —
+            even if I'm not everything to you.
+          </p>
+          <p class="letter-sign">— the one who couldn't say it out loud</p>
+        </div>
+      </div>
+      <div class="env-body"></div>
+      <div class="env-shade-left"></div>
+      <div class="env-shade-right"></div>
+      <div class="flap"></div>
+      <div class="seal">✒</div>
+    </div>
+    <div class="env-hint">tap the envelope</div>
+  </div>
+
+  <div class="reveal-block" id="revealBlock">
+    <p class="line">I don't need you to feel the same.<br>I don't even need an answer.<br>I just didn't want this to live and die unsaid inside me.</p>
+    <div class="signature-mark"><span class="dash"></span> written with everything I have <span class="dash"></span></div>
+  </div>
+</div>
+
+<script>
+  // scatter stars
+  const sky = document.getElementById('sky');
+  const starCount = 90;
+  for (let i=0; i<starCount; i++){
+    const s = document.createElement('div');
+    s.className = 'star-dot';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top = Math.random()*100 + 'vh';
+    s.style.animationDelay = (Math.random()*4) + 's';
+    const size = Math.random()*1.6 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    sky.appendChild(s);
+  }
+
+  const envelope = document.getElementById('envelope');
+  const envWrap = document.getElementById('envWrap');
+  const reveal = document.getElementById('revealBlock');
+  let opened = false;
+
+  envWrap.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    envelope.classList.add('open');
+    setTimeout(() => reveal.classList.add('show'), 700);
+  });
+</script>
+
+</body>
+</html>
